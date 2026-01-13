@@ -1,0 +1,23 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+      # Mount local Development folder as read-only
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+    deploy:
+      resources:
+        limits:
+          memory: 10G
+          cpus: '2.0'  # Limit to 2 CPUs (adjust based on your needs)
+        reservations:
+          memory: 10G
+          cpus: '1.0'  # Reserve 1 CPU
+    restart: unless-stopped
+
+volumes:
+  ollama-data:
