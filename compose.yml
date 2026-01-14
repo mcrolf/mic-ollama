@@ -6,7 +6,6 @@ services:
       - "11434:11434"
     volumes:
       - ollama-data:/root/.ollama
-      # Mount local Development folder as read-only
     environment:
       - OLLAMA_HOST=0.0.0.0:11434
     deploy:

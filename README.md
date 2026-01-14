@@ -35,6 +35,7 @@ This project provides a Docker Compose configuration for running Ollama locally 
 - **Authentication**: Disabled (`WEBUI_AUTH=false`)
 - **Data Storage**: Uses Docker named volume `open-webui`
 - **Ollama Connection**: Connects to Ollama via `host.docker.internal:11434`
+- **Note**: A commented-out volume mount option exists in `compose.yml` for mounting a local directory
 
 ## Getting Started
 
@@ -94,17 +95,26 @@ curl http://localhost:11434/api/generate -d '{
 
 ## Configuration
 
-### Adding Read-Only Access to Development Directory
+### Adding Read-Only Access to Local Directory
 
-If you want to mount your local Development directory as read-only, you can add this volume mount to the Ollama service in `compose.yml`:
+Currently, neither service mounts a local directory. If you want to mount your local Development directory:
 
+**For Ollama service** (`compose.yml`):
 ```yaml
 volumes:
   - ollama-data:/root/.ollama
-  - /localdir
+  - /path/to/your/directory:/app/data:ro
 ```
 
-Replace `/localdir` with your actual Development directory path.
+**For Open WebUI** (`open-web-ui/compose.yml`):
+Uncomment and modify the volume mount:
+```yaml
+volumes:
+  - open-webui:/app/backend/data
+  - /path/to/your/directory:/app/backend/data:ro
+```
+
+Replace `/path/to/your/directory` with your actual directory path. The `:ro` flag makes it read-only.
 
 ### Adjusting Resource Limits
 
@@ -176,4 +186,6 @@ docker compose restart
 - The `data/` folder in this directory is currently not used by the configuration
 - Models downloaded through Ollama are stored in the Docker volume, not in the local filesystem
 - Make sure port `11434` and `3000` are not already in use by other services
+- No local directory mounts are currently active - both services use Docker named volumes only
+- The Open WebUI `compose.yml` includes a commented-out example for mounting a local directory
 

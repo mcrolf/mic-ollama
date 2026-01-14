@@ -10,6 +10,8 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - open-webui:/app/backend/data
+      # Mount local Development folder as read-only
+      # - /localdir:/app/backend/data
 
 volumes:
   open-webui:
