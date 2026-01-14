@@ -11,7 +11,7 @@ This project provides a Docker Compose configuration for running Ollama locally 
 
 - Docker and Docker Compose installed on your system
 - Sufficient system resources:
-  - At least 10GB of RAM available
+  - At least 12GB of RAM available (10GB for Ollama + 2GB for Open WebUI)
   - 2+ CPU cores recommended
 
 ## Services
@@ -35,11 +35,15 @@ This project provides a Docker Compose configuration for running Ollama locally 
 - **Authentication**: Disabled (`WEBUI_AUTH=false`)
 - **Data Storage**: Uses Docker named volume `open-webui`
 - **Ollama Connection**: Connects to Ollama via `host.docker.internal:11434`
+- **Resource Limits**:
+  - Memory: 2GB limit and reservation
+  - CPUs: 1.0 limit and reservation
+- **Restart Policy**: `unless-stopped`
 - **Note**: A commented-out volume mount option exists in `compose.yml` for mounting a local directory
 
 ## Getting Started
 
-### 1. Start Ollama Service
+### Start All Services
 
 From the project root directory:
 
@@ -47,18 +51,9 @@ From the project root directory:
 docker compose up -d
 ```
 
-This will start the Ollama service in detached mode.
+This will start both Ollama and Open WebUI services in detached mode.
 
-### 2. Start Open WebUI (Optional)
-
-If you want to use the web interface:
-
-```bash
-cd open-web-ui
-docker compose up -d
-```
-
-### 3. Access the Services
+### Access the Services
 
 - **Ollama API**: `http://localhost:11434`
 - **Open WebUI**: `http://localhost:3000`
@@ -106,7 +101,7 @@ volumes:
   - /path/to/your/directory:/app/data:ro
 ```
 
-**For Open WebUI** (`open-web-ui/compose.yml`):
+**For Open WebUI** (in `compose.yml`):
 Uncomment and modify the volume mount:
 ```yaml
 volumes:
@@ -122,7 +117,7 @@ Edit the `deploy.resources` section in `compose.yml` to adjust CPU and memory li
 
 ### Enabling Authentication in Open WebUI
 
-To enable authentication in Open WebUI, modify `open-web-ui/compose.yml`:
+To enable authentication in Open WebUI, modify the `open-webui` service in `compose.yml`:
 
 ```yaml
 environment:
@@ -148,11 +143,7 @@ docker volume rm open-webui
 ## Stopping Services
 
 ```bash
-# Stop Ollama
-docker compose down
-
-# Stop Open WebUI
-cd open-web-ui
+# Stop all services
 docker compose down
 ```
 
@@ -167,11 +158,11 @@ docker compose ps
 ### View Logs
 
 ```bash
-# Ollama logs
-docker compose logs ollama
+# View all logs
+docker compose logs
 
-# Open WebUI logs
-cd open-web-ui
+# View specific service logs
+docker compose logs ollama
 docker compose logs open-webui
 ```
 
@@ -183,9 +174,10 @@ docker compose restart
 
 ## Notes
 
+- Both services are defined in a single `compose.yml` file
 - The `data/` folder in this directory is currently not used by the configuration
 - Models downloaded through Ollama are stored in the Docker volume, not in the local filesystem
 - Make sure port `11434` and `3000` are not already in use by other services
 - No local directory mounts are currently active - both services use Docker named volumes only
-- The Open WebUI `compose.yml` includes a commented-out example for mounting a local directory
+- The Open WebUI service in `compose.yml` includes a commented-out example for mounting a local directory
 

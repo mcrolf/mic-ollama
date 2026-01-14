@@ -18,5 +18,29 @@ services:
           cpus: '1.0'  # Reserve 1 CPU
     restart: unless-stopped
 
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    ports:
+      - "3000:8080"
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - WEBUI_AUTH=false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - open-webui:/app/backend/data
+      # Mount local Development folder as read-only
+      # - /localdir:/app/backend/data
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'  # Limit to 2 CPUs (adjust based on your needs)
+        reservations:
+          memory: 2G
+          cpus: '1.0'  # Reserve 1 CPU
+    restart: unless-stopped
+
 volumes:
   ollama-data:
+  open-webui:
