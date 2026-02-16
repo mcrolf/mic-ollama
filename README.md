@@ -2,6 +2,15 @@
 
 This project provides a Docker Compose configuration for running Ollama locally with Open WebUI for a user-friendly interface.
 
+## Intended Use Case
+
+This setup is designed for:
+
+- **Local Desktop Environments**: Run Ollama and Open WebUI on your personal computer for local development, testing, or personal use
+- **Web App Hosting**: Deploy Open WebUI as a web application accessible over your network or the internet, providing a user-friendly interface for interacting with Ollama models
+
+Whether you're running this on your local machine or hosting it as a web service, this configuration provides a complete solution for managing and interacting with local LLM models.
+
 ## Overview
 
 - **Ollama**: Local LLM server running on port `11434`
