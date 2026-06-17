@@ -1,0 +1,5 @@
+:8082 {
+	@authorized header Authorization "Bearer {env.OLLAMA_API_KEY}"
+	reverse_proxy @authorized http://ollama:11434
+	respond "Unauthorized" 401
+}
