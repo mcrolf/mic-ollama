@@ -2,8 +2,6 @@ services:
   ollama:
     image: ollama/ollama:latest
     container_name: ollama
-    ports:
-      - "11434:11434"
     volumes:
       - ollama-data:/root/.ollama
     environment:
@@ -11,11 +9,48 @@ services:
     deploy:
       resources:
         limits:
-          memory: 10G
-          cpus: '2.0'  # Limit to 2 CPUs (adjust based on your needs)
+          memory: 24G
+          cpus: '4.0'  # Limit to 2 CPUs (adjust based on your needs)
         reservations:
           memory: 10G
           cpus: '1.0'  # Reserve 1 CPU
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
+  ollama-init:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODELS: ${OLLAMA_MODELS:?Set OLLAMA_MODELS in .env}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for model in $(echo "$$OLLAMA_MODELS" | tr ',' ' '); do
+          echo "Pulling $$model...";
+          ollama pull "$$model" || exit 1;
+        done
+        echo "Models ready: $$OLLAMA_MODELS"
+    restart: "no"
+
+  ollama-proxy:
+    image: caddy:2-alpine
+    ports:
+      - "11434:8082"
+    environment:
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:?Set OLLAMA_API_KEY in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      ollama:
+        condition: service_healthy
     restart: unless-stopped
 
   open-webui:
@@ -23,10 +58,14 @@ services:
     ports:
       - "3000:8080"
     environment:
-      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - DEFAULT_MODELS=${OLLAMA_MODELS}
       - WEBUI_AUTH=false
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    depends_on:
+      ollama:
+        condition: service_healthy
+      ollama-init:
+        condition: service_completed_successfully
     volumes:
       - open-webui:/app/backend/data
       # Mount local Development folder as read-only
